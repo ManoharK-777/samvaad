@@ -547,6 +547,7 @@ export interface CinematicHeroProps
   badges?: [HeroBadgeConfig, HeroBadgeConfig];
   primaryCta?: HeroCtaConfig;
   secondaryCta?: HeroCtaConfig;
+  tertiaryCta?: HeroCtaConfig;
   scrollContainerRef?: React.RefObject<HTMLElement | null>;
   scrollDistancePx?: number;
 }
@@ -694,6 +695,7 @@ export function CinematicHero({
   badges = DEFAULT_BADGES,
   primaryCta,
   secondaryCta,
+  tertiaryCta,
   scrollContainerRef,
   scrollDistancePx = 3200,
   className,
@@ -1178,9 +1180,26 @@ export function CinematicHero({
                         {secondaryCta.label}
                       </DitherButton>
                     )}
+                    {tertiaryCta && (
+                      <DitherButton
+                        quiet
+                        href={tertiaryCta.href}
+                        onClick={tertiaryCta.onClick}
+                        target={tertiaryCta.target}
+                        rel={
+                          tertiaryCta.rel ??
+                          (tertiaryCta.target === "_blank"
+                            ? "noopener noreferrer"
+                            : undefined)
+                        }
+                        aria-label={tertiaryCta.ariaLabel ?? tertiaryCta.label}
+                      >
+                        {tertiaryCta.label}
+                      </DitherButton>
+                    )}
                   </div>
                 ) : (
-                  <div className="flex flex-col sm:flex-row gap-5">
+                  <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-5">
                     <a
                       href={primaryCta?.href ?? "#assistant"}
                       onClick={primaryCta?.onClick}
@@ -1231,6 +1250,34 @@ export function CinematicHero({
                           </div>
                           <div className="text-xl font-bold leading-none tracking-tight">
                             {secondaryCta.label}
+                          </div>
+                        </div>
+                      </a>
+                    )}
+                    {tertiaryCta && (
+                      <a
+                        href={tertiaryCta.href}
+                        onClick={tertiaryCta.onClick}
+                        target={tertiaryCta.target}
+                        rel={
+                          tertiaryCta.rel ??
+                          (tertiaryCta.target === "_blank"
+                            ? "noopener noreferrer"
+                            : undefined)
+                        }
+                        aria-label={
+                          tertiaryCta.ariaLabel ??
+                          `${tertiaryCta.sublabel} ${tertiaryCta.label}`
+                        }
+                        className="btn-modern-dark flex items-center justify-center gap-3 px-8 py-4 rounded-[1.25rem] group focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+                      >
+                        {tertiaryCta.icon}
+                        <div className="text-left">
+                          <div className="text-[10px] font-bold tracking-wider text-emerald-200/80 uppercase mb-[-2px]">
+                            {tertiaryCta.sublabel}
+                          </div>
+                          <div className="text-xl font-bold leading-none tracking-tight">
+                            {tertiaryCta.label}
                           </div>
                         </div>
                       </a>
