@@ -136,7 +136,7 @@ async function loadFromJson(): Promise<RepositorySnapshot> {
   };
 }
 
-function buildFtsTerms(queryText: string): string[] {
+export function buildFtsTerms(queryText: string): string[] {
   const stopWords = new Set([
     "the",
     "and",

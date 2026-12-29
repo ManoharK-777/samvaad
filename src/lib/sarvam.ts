@@ -31,6 +31,61 @@ export function hasSarvamApiKey(): boolean {
   return Boolean(process.env.SARVAM_API_KEY && process.env.SARVAM_API_KEY.trim());
 }
 
+/**
+ * Detects non-Latin Indic/Unicode scripts (e.g., Telugu, Devanagari/Hindi)
+ * so cross-language search queries can be translated to English keywords
+ * before querying English-indexed PostgreSQL full-text search chunks.
+ */
+export function containsNonAsciiScript(text: string): boolean {
+  return /[^\x00-\x7F]/.test(text);
+}
+
+/**
+ * Converts a Telugu/Hindi (or mixed-script) question into concise English
+ * search keywords for PostgreSQL FTS over English government PDF chunks.
+ * Falls back to the original text if translation fails or times out.
+ */
+export async function translateToEnglishSearchQuery(
+  text: string,
+): Promise<string> {
+  if (!text.trim() || !containsNonAsciiScript(text) || !hasSarvamApiKey()) {
+    return text;
+  }
+
+  try {
+    const res = await fetch(`${getSarvamBaseUrl()}/v1/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "api-subscription-key": getSarvamApiKey(),
+      },
+      body: JSON.stringify({
+        model: "sarvam-105b",
+        temperature: 0,
+        reasoning_effort: null,
+        messages: [
+          {
+            role: "system",
+            content:
+              "Translate the user's question or context into concise English search keywords for searching Indian government PDF reports and budgets. Output ONLY the plain English translation/keywords, nothing else. Keep years, numbers, scheme names, and state/place names exact.",
+          },
+          { role: "user", content: text.slice(0, 600) },
+        ],
+      }),
+      signal: AbortSignal.timeout(8_000),
+    });
+
+    if (!res.ok) return text;
+    const data = (await res.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    const translated = data.choices?.[0]?.message?.content?.trim();
+    return translated && /[a-z0-9]/i.test(translated) ? translated : text;
+  } catch {
+    return text;
+  }
+}
+
 function getSarvamApiKey(): string {
   const key = process.env.SARVAM_API_KEY?.trim();
   if (!key) {

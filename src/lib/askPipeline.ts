@@ -20,9 +20,11 @@ import {
 import { loadRepositorySnapshot } from "./repository.ts";
 import { sanitizeQuestion } from "./sanitize.ts";
 import {
+  containsNonAsciiScript,
   hasSarvamApiKey,
   runSarvamReply,
   runSarvamSelector,
+  translateToEnglishSearchQuery,
 } from "./sarvam.ts";
 import type {
   Amounts,
@@ -39,6 +41,7 @@ import type {
 
 export interface AskPipelineDependencies {
   loadSnapshot: typeof loadRepositorySnapshot;
+  translateForSearch?: (text: string) => Promise<string>;
   select: (params: {
     question: string;
     history: HistoryMessage[];
@@ -186,6 +189,12 @@ function createDefaultDependencies(): AskPipelineDependencies {
 
   return {
     loadSnapshot: loadRepositorySnapshot,
+    translateForSearch: async (text) => {
+      if (useSarvam && containsNonAsciiScript(text)) {
+        return translateToEnglishSearchQuery(text);
+      }
+      return text;
+    },
     select: async (params) => {
       if (useSarvam) return runSarvamSelector(params);
       return runMockSelector(params);
@@ -232,9 +241,17 @@ export async function runAskPipeline(
 
   try {
     const deps = injectedDeps ?? createDefaultDependencies();
-    const retrievalContext = buildRetrievalContextText(sanitizedHistory);
+    const rawContext = buildRetrievalContextText(sanitizedHistory);
+    const [retrievalQuery, retrievalContext] = await Promise.all([
+      deps.translateForSearch
+        ? deps.translateForSearch(sanitizedQuestion)
+        : Promise.resolve(sanitizedQuestion),
+      rawContext && deps.translateForSearch
+        ? deps.translateForSearch(rawContext)
+        : Promise.resolve(rawContext),
+    ]);
     const snapshot = await deps.loadSnapshot(
-      sanitizedQuestion,
+      retrievalQuery,
       retrievalContext || undefined,
     );
     lastUpdated = snapshot.lastUpdated;
