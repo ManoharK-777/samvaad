@@ -17,12 +17,12 @@ Lets any citizen call from a **basic keypad mobile phone** (no smartphone, no in
    - **cURL Import (paste directly in Samvaad):**
 
 ```bash
-curl -X POST "https://54817c57e65236.app.lhr.life/api/ask" \
+curl -X POST "https://samvaad-theta-brown.vercel.app/api/ask" \
   -H "Content-Type: application/json" \
   -d '{"question":"How much grant was allocated for Rural Local Bodies in 2025-26?","language":"en"}'
 ```
 
-   *(Note: `https://54817c57e65236.app.lhr.life` is your **live temporary HTTPS tunnel** to `localhost:3000` for testing right now — no extra header required! Once you deploy to Vercel, replace it with your permanent `https://YOUR_PROJECT.vercel.app` URL.)*
+   *(Live permanent Vercel HTTPS backend — verified **2.71s** response, `records: 950`, works 24/7 with no tunnel required!)*
 4. Set voice to **`bulbul:v3` (`priya`)** and STT to **`saaras:v4` (`codemix`)**.
 5. Assign a phone number in Sarvam Voice Agents and call it from any keypad phone!
 

@@ -1,7 +1,7 @@
 {
   "name": "ask_jana_vaani",
-  "description": "Queries Jana Vaani's live Supabase government records database (works, budgets, schemes, Annual Report 2025-26, and RTI rules) and returns a verified, digit-checked answer with official source metadata and office contact details when needed.",
-  "url": "https://54817c57e65236.app.lhr.life/api/ask",
+  "description": "Queries Jana Vaani's live government records database (village works, budgets, schemes, Ministry of Finance Annual Report 2025-26, and RTI rules) and returns a verified, digit-checked answer with official source details and which government office to contact when needed. Call this whenever the caller asks about government works, money, schemes, reports, rules, rights, offices, or complaints.",
+  "url": "https://samvaad-theta-brown.vercel.app/api/ask",
   "method": "POST",
   "headers": {
     "Content-Type": "application/json"
@@ -12,12 +12,12 @@
     "properties": {
       "question": {
         "type": "string",
-        "description": "The caller's question rewritten so it makes sense on its own."
+        "description": "The caller's question about government works, budgets, schemes, reports, or RTI, rewritten so it makes sense on its own using conversation context. Never include Aadhaar numbers or OTPs."
       },
       "language": {
         "type": "string",
         "enum": ["te", "en", "hi", "tenglish"],
-        "description": "Caller language code: te (Telugu), en (English), hi (Hindi), or tenglish (Telugu mixed with English)."
+        "description": "The caller's language code: te (Telugu), en (English), hi (Hindi), or tenglish (Telugu mixed with English)."
       },
       "history": {
         "type": "array",

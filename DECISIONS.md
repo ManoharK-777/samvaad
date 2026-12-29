@@ -14,6 +14,8 @@
 - Added isolated `website/` (Vite + React + TypeScript) for `PART = WEBSITE` on explicit user request, keeping zero AI SDKs/keys and connecting exclusively via the single `API_BASE_URL` constant (with `VITE_API_BASE_URL=http://localhost:3000` in gitignored `website/.env.local`).
 - Added context-aware retrieval & multi-turn conversational memory: `askPipeline.ts` passes recent `history` context into PostgreSQL FTS (`loadRepositorySnapshot(question, contextText)`) and into Call 2 (`CONVERSATION_HISTORY`), while still validating all reply numbers strictly against retrieved `EVIDENCE`; `website/src/App.tsx` excludes the initial greeting from the 6 history slots and persists session chat in `sessionStorage` with a New Chat button.
 - Implemented `PART = PHONE` with two ready-to-use keypad-phone options: (A) Sarvam Voice Agent prompt + OpenAPI schema (`phone/SARVAM_VOICE_AGENT.md`, `phone/openapi-ask-tool.json`), and (B) direct PSTN/Twilio TwiML webhooks (`/api/phone/voice`, `/api/phone/respond`, `/api/phone/audio/[id]`) featuring a DTMF keypad menu (`1`=Telugu, `2`=English, `3`=Hindi), per-call `CallSid` conversational memory, Sarvam `saaras:v4` STT, `runAskPipeline()`, and `bulbul:v3` MP3 playback with follow-up loop.
+- Bundled built `website/` static assets into `public/` (`app.html` + `assets/*`) with a `beforeFiles` rewrite in `next.config.ts` so one single Vercel deployment (`https://samvaad-theta-brown.vercel.app`) serves both the full React UI at `/` and all live Next.js `/api/*` routes.
+
 
 
 
